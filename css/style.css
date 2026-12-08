@@ -1,0 +1,860 @@
+/* E-ink first: pure black and white, no animation, no hover, big targets.
+   Written for older WebViews too: no inset shorthand, aspect-ratio, min()/max() or flex gap. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  animation: none !important;
+  transition: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #fff;
+  color: #000;
+  font: 700 18px/1.25 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overflow: hidden;
+}
+
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button {
+  font: inherit;
+  color: #000;
+  background: #fff;
+  border: 3px solid #000;
+  border-radius: 10px;
+  min-height: 52px;
+  padding: 0 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Immediate tap feedback matters on a slow panel. */
+button:active,
+button.on,
+button.primary {
+  background: #000;
+  color: #fff;
+}
+
+button.primary:active {
+  background: #fff;
+  color: #000;
+}
+
+button:disabled,
+button.primary:disabled {
+  background: #fff;
+  color: #000;
+  border-style: dashed;
+  opacity: 1;
+  cursor: default;
+}
+
+button:focus {
+  outline: none;
+}
+
+button:focus-visible {
+  outline: 3px solid #000;
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+/* ---- frame --------------------------------------------------------------------- */
+
+#app {
+  height: 100vh;
+  height: var(--app-h, 100vh);
+  padding: 8px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'bar' 'main' 'actions';
+  gap: 8px;
+}
+
+#bar {
+  grid-area: bar;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'room menu' 'status menu';
+  align-items: center;
+  column-gap: 10px;
+  min-height: 62px;
+  padding: 4px 6px 4px 14px;
+  border: 3px solid #000;
+  border-radius: 12px;
+}
+
+#bar.on {
+  background: #000;
+  color: #fff;
+}
+
+#room-line {
+  grid-area: room;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#status {
+  grid-area: status;
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+#menu-btn {
+  grid-area: menu;
+  min-width: 88px;
+}
+
+#bar.on #menu-btn {
+  border-color: #fff;
+}
+
+.screen {
+  grid-area: main;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+#actions {
+  grid-area: actions;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+#actions.n1 {
+  grid-template-columns: 1fr;
+}
+
+#actions.n2 {
+  grid-template-columns: 1fr 2fr;
+}
+
+#actions.n3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+#actions button {
+  min-height: 62px;
+  font-size: 21px;
+  padding: 0 6px;
+}
+
+/* ---- home, join, lobby, help ------------------------------------------------------ */
+
+.col {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 4px 24px;
+  display: grid;
+  gap: 14px;
+}
+
+.col.narrow {
+  max-width: 420px;
+}
+
+.title {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 14px;
+  margin-top: 8px;
+}
+
+.title h1 {
+  font-size: 34px;
+  line-height: 1.1;
+}
+
+.lead {
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.small {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+button.big {
+  min-height: 72px;
+  font-size: 24px;
+}
+
+#code-boxes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.digit {
+  display: block;
+  height: 76px;
+  border: 4px solid #000;
+  border-radius: 10px;
+  font-size: 52px;
+  line-height: 68px;
+  text-align: center;
+}
+
+#keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+#keypad button {
+  min-height: 74px;
+  font-size: 32px;
+}
+
+#keypad [data-key='del'],
+#keypad [data-key='join'] {
+  font-size: 22px;
+}
+
+.room-code {
+  font-size: 84px;
+  line-height: 1;
+  letter-spacing: 10px;
+  text-align: center;
+  padding: 14px 0 12px 10px;
+  border: 4px solid #000;
+  border-radius: 14px;
+}
+
+#lobby-host,
+#lobby-guest {
+  display: grid;
+  gap: 12px;
+}
+
+#lobby p {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+#lobby .url {
+  font-size: 22px;
+  font-weight: 700;
+  word-break: break-all;
+}
+
+#lobby h3 {
+  font-size: 20px;
+  margin-top: 6px;
+}
+
+#lobby-rules,
+#modal-rules {
+  display: grid;
+  gap: 10px;
+}
+
+.seg {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+}
+
+.seg button {
+  min-height: 52px;
+  font-size: 17px;
+  line-height: 1.15;
+  padding: 4px 8px;
+}
+
+.prose p {
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.prose b {
+  font-weight: 800;
+}
+
+/* ---- play ----------------------------------------------------------------------- */
+
+#play {
+  display: grid;
+  gap: 8px;
+  justify-content: center;
+  align-content: start;
+  height: 100%;
+  overflow: hidden;
+}
+
+#target-box {
+  grid-area: target;
+}
+
+#own-box {
+  grid-area: own;
+}
+
+#side {
+  grid-area: side;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+#side > * + * {
+  margin-top: 10px;
+}
+
+#side > :empty {
+  margin-top: 0;
+}
+
+.portrait #play.battle {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: 'target target' 'own side';
+  justify-content: stretch;
+}
+
+.portrait #play.battle #target-box {
+  justify-self: center;
+}
+
+.portrait #play.place {
+  grid-template-columns: auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: 'own' 'side';
+}
+
+.landscape #play.place {
+  grid-template-columns: auto minmax(260px, 400px);
+  grid-template-areas: 'own side';
+}
+
+.landscape #play.battle {
+  grid-template-columns: auto minmax(250px, auto);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: 'target own' 'target side';
+}
+
+.landscape.wide #play.battle {
+  grid-template-columns: auto auto minmax(250px, 360px);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'target own side';
+}
+
+.box {
+  align-self: start;
+}
+
+.cap {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  align-items: end;
+  height: 30px;
+  padding: 0 2px 4px;
+  font-size: 19px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.cap span + span {
+  font-size: 16px;
+  font-weight: 600;
+  padding-left: 10px;
+}
+
+#notice {
+  font-size: 19px;
+  font-weight: 600;
+  min-height: 24px;
+}
+
+#report {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+#report p + p {
+  margin-top: 4px;
+}
+
+#report b {
+  font-weight: 800;
+}
+
+.rules-line {
+  font-size: 16px;
+}
+
+#side h4 {
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+
+/* ---- boards --------------------------------------------------------------------- */
+
+.board {
+  --c: 40px;
+  --lf: 16px;
+  --lw: 28px;
+  display: grid;
+  grid-template-columns: var(--lw) repeat(10, var(--c));
+  grid-template-rows: var(--lw) repeat(10, var(--c));
+  touch-action: manipulation;
+}
+
+.lab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--lf);
+  line-height: 1;
+}
+
+.lab.col {
+  align-items: flex-end;
+  padding-bottom: 3px;
+}
+
+.lab.row {
+  justify-content: flex-end;
+  padding-right: 5px;
+}
+
+.cell {
+  position: relative;
+  background: #fff;
+  border-right: 1px solid #000;
+  border-bottom: 1px solid #000;
+}
+
+#target .cell {
+  cursor: pointer;
+}
+
+.cell.top {
+  border-top: 3px solid #000;
+}
+
+.cell.left {
+  border-left: 3px solid #000;
+}
+
+.cell.bottom {
+  border-bottom: 3px solid #000;
+}
+
+.cell.right {
+  border-right: 3px solid #000;
+}
+
+.cell::before,
+.cell::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.cell::before {
+  display: none;
+}
+
+/* Ship hulls: one rounded shape across the ship's squares, with a margin so ships that touch
+   still read as separate. */
+.ship::before,
+.sunk::before,
+.reveal::before {
+  display: block;
+  background: #000;
+  top: 15%;
+  right: 15%;
+  bottom: 15%;
+  left: 15%;
+  border-radius: 4px;
+}
+
+.h::before {
+  left: 0;
+  right: 0;
+  border-radius: 0;
+}
+
+.h.a::before {
+  left: 12%;
+  border-radius: 50% 0 0 50%;
+}
+
+.h.b::before {
+  right: 12%;
+  border-radius: 0 50% 50% 0;
+}
+
+.h.a.b::before {
+  border-radius: 50%;
+}
+
+.v::before {
+  top: 0;
+  bottom: 0;
+  border-radius: 0;
+}
+
+.v.a::before {
+  top: 12%;
+  border-radius: 50% 50% 0 0;
+}
+
+.v.b::before {
+  bottom: 12%;
+  border-radius: 0 0 50% 50%;
+}
+
+/* Ship picked up while placing: hatched. */
+.ship.sel::before {
+  background: repeating-linear-gradient(45deg, #000 0, #000 3px, #fff 3px, #fff 7px);
+}
+
+/* Own sunk ship, and enemy ships never found (shown at the end): white hull, black outline. */
+.wreck::before,
+.reveal::before {
+  background: #fff;
+  border: 3px solid #000;
+}
+
+.wreck.h::before,
+.reveal.h::before {
+  border-left-width: 0;
+  border-right-width: 0;
+}
+
+.wreck.h.a::before,
+.reveal.h.a::before {
+  border-left-width: 3px;
+}
+
+.wreck.h.b::before,
+.reveal.h.b::before {
+  border-right-width: 3px;
+}
+
+.wreck.v::before,
+.reveal.v::before {
+  border-top-width: 0;
+  border-bottom-width: 0;
+}
+
+.wreck.v.a::before,
+.reveal.v.a::before {
+  border-top-width: 3px;
+}
+
+.wreck.v.b::before,
+.reveal.v.b::before {
+  border-bottom-width: 3px;
+}
+
+/* Marks drawn as SVG so they stay crisp at any size. */
+.miss::after,
+.near::after,
+.pend::after,
+.hit::after,
+.sunk::after,
+.aim::after {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.miss::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='14'/%3E%3C/svg%3E");
+}
+
+.near::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='9' fill='none' stroke='black' stroke-width='5'/%3E%3C/svg%3E");
+}
+
+.pend::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='22' fill='none' stroke='black' stroke-width='9' stroke-dasharray='11 8'/%3E%3C/svg%3E");
+}
+
+.hit::after,
+.wreck.hit::after,
+.reveal.hit::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M25 25L75 75M75 25L25 75' stroke='black' stroke-width='14' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.ship.hit::after,
+.sunk::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M28 28L72 72M72 28L28 72' stroke='white' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.wreck.hit::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M28 28L72 72M72 28L28 72' stroke='black' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.aim {
+  box-shadow: inset 0 0 0 4px #000;
+}
+
+.aim::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='24' fill='none' stroke='black' stroke-width='8'/%3E%3Cpath d='M50 10V34M50 66V90M10 50H34M66 50H90' stroke='black' stroke-width='8'/%3E%3C/svg%3E");
+}
+
+.kb {
+  box-shadow: inset 0 0 0 3px #000, inset 0 0 0 6px #fff, inset 0 0 0 8px #000;
+}
+
+/* The latest volley on each board: dashed frame. */
+.last::after {
+  top: 3px;
+  right: 3px;
+  bottom: 3px;
+  left: 3px;
+  border: 3px dashed #000;
+}
+
+.ship.last::after,
+.sunk.last::after {
+  border-color: #fff;
+}
+
+/* Small boards (your fleet during battle): lighter frames so marks stay readable. */
+.board.small .last::after {
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  left: 1px;
+  border: 2px solid #000;
+}
+
+.board.small .ship.last::after {
+  border-color: #000;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.board.small .wreck::before {
+  border-width: 2px;
+}
+
+.board.small .wreck.h::before {
+  border-left-width: 0;
+  border-right-width: 0;
+}
+
+.board.small .wreck.h.a::before {
+  border-left-width: 2px;
+}
+
+.board.small .wreck.h.b::before {
+  border-right-width: 2px;
+}
+
+.board.small .wreck.v::before {
+  border-top-width: 0;
+  border-bottom-width: 0;
+}
+
+.board.small .wreck.v.a::before {
+  border-top-width: 2px;
+}
+
+.board.small .wreck.v.b::before {
+  border-bottom-width: 2px;
+}
+
+/* ---- fleets ---------------------------------------------------------------------- */
+
+.tray {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+  gap: 6px;
+}
+
+.chip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  text-align: left;
+  min-height: 52px;
+  padding: 4px 10px;
+  font-size: 18px;
+}
+
+.chip.placed {
+  border-style: dashed;
+}
+
+.chip .nm {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip.on {
+  border-style: solid;
+}
+
+.sil {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 13px;
+  column-gap: 2px;
+}
+
+.sil i {
+  display: block;
+  height: 13px;
+  border: 2px solid currentColor;
+  background: currentColor;
+}
+
+.ship-row .sil i {
+  background: transparent;
+}
+
+.ship-row.gone .sil i {
+  background: currentColor;
+}
+
+.fleet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  gap: 6px 12px;
+}
+
+.ship-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  font-size: 17px;
+}
+
+.ship-row.gone .nm {
+  text-decoration: line-through;
+}
+
+/* ---- modal ----------------------------------------------------------------------- */
+
+.modal {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  /* No tint: translucent grey dithers badly on e-ink. */
+  background: transparent;
+}
+
+.modal-box {
+  width: 560px;
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  background: #fff;
+  border: 4px solid #000;
+  border-radius: 14px;
+  padding: 18px 20px 20px;
+  box-shadow: 8px 8px 0 #000;
+}
+
+.modal h2 {
+  margin: 0 0 12px;
+  font-size: 28px;
+}
+
+.modal-body {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.modal-body p {
+  margin: 10px 0 0;
+}
+
+.modal-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.modal-buttons button {
+  min-height: 60px;
+  font-size: 20px;
+}
+
+.menu-list {
+  display: grid;
+  gap: 8px;
+}
+
+.menu-list button {
+  min-height: 58px;
+  font-size: 20px;
+  text-align: left;
+  padding: 0 16px;
+}
+
+/* Full-screen flash to clear e-ink ghosting. */
+#flash {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  background: #000;
+}
+
+#flash.white {
+  background: #fff;
+}
+
+.noscript {
+  padding: 24px;
+  font-size: 22px;
+}

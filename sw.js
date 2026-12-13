@@ -1,6 +1,9 @@
 // Fast start on a slow e-ink browser: serve the app shell from cache, refresh it in the background.
 // The game itself always needs the network (the two devices meet through a relay).
-const CACHE = 'eink-battleship-v1';
+// Every GitHub Pages project on this account shares one origin, and so one set of caches:
+// only ever delete our own old versions, never another app's.
+const PREFIX = 'eink-battleship-';
+const CACHE = PREFIX + 'v2';
 const ASSETS = [
   './',
   './index.html',
@@ -30,7 +33,11 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) =>
+        Promise.all(
+          keys.filter((k) => k.indexOf(PREFIX) === 0 && k !== CACHE).map((k) => caches.delete(k)),
+        ),
+      )
       .then(() => self.clients.claim()),
   );
 });
